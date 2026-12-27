@@ -1,0 +1,53 @@
+services:
+  - type: web
+    name: dellivery-rescue-ai-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT"
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: TMS_BASE_URL
+        value: "https://d2fx6o52qv8n2b.cloudfront.net"
+      - key: TMS_API_KEY
+        sync: false
+      - key: TMS_WEBHOOK_SECRET
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: AI_PROVIDER
+        value: "openai"
+      - key: AI_BASE_URL
+        value: "https://api.openai.com/v1"
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        value: "gpt-4o-mini"
+
+  - type: cron
+    name: dellivery-rescue-ai-tms-poller
+    runtime: python
+    rootDir: backend
+    schedule: "*/5 * * * *"
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python manage.py poll_tms --status open --max-pages 5"
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        sync: false
+      - key: TMS_BASE_URL
+        value: "https://d2fx6o52qv8n2b.cloudfront.net"
+      - key: TMS_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
